@@ -105,8 +105,8 @@ void loop()
         CHECK = false;
 
         float t = dht.readTemperature();
-        float h = dht.readTemperature(true);
-        float t_f = dht.readHumidity();
+        float t_f = dht.readTemperature(true);
+        float h = dht.readHumidity();
 
         Serial.println("Reading DHT sensor...");
         Serial.printf("%fC,%fF,%f%%", t, t_f, h);
