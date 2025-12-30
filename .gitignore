@@ -3,3 +3,4 @@
 .piolibdeps
 .vscode/
 include/secrets.h
+.cache

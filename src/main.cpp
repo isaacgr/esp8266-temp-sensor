@@ -1,48 +1,66 @@
+#include "Adafruit_LiquidCrystal.h"
 #include <Arduino.h>
-#include <ESP8266WiFi.h>
-#include <WiFiClient.h>
 #include <DHT.h>
 #include <DHT_U.h>
-#include <SSD1306.h>
-#include "defines.h"
-#include "temp.h"
-#include "secrets.h"
+#include <ESP8266WiFi.h>
+#include <PicoMQTT.h>
+#include <WiFiClient.h>
+#include <temp.h>
 
-SSD1306 display(0x3c, 4, 5);
-DHT dht(DHTPIN, DHTTYPE);
+DHT dht(13, DHT22);
 WiFiClient client;
+PicoMQTT::Server mqtt;
 
-bool POST = false;
-int TIMER_COUNTER = 0;
+/*
+  The circuit:
+ * LCD RS pin to digital pin 12
+ * LCD Enable pin to digital pin 14
+ * LCD D4 pin to digital pin 5
+ * LCD D5 pin to digital pin 4
+ * LCD D6 pin to digital pin 0
+ * LCD D7 pin to digital pin 2
+ * 10K resistor:
+ * ends to +5V and ground
+ * wiper to LCD VO pin (pin 3)
+*/
 
-void IRAM_ATTR timer1_ISR(void)
-{
-  // Do some work
-  TIMER_COUNTER++;
-  if (TIMER_COUNTER == POST_PERIOD)
-  {
-    POST = true;
-    TIMER_COUNTER = 0;
+Adafruit_LiquidCrystal lcd(12, 14, 5, 4, 0, 2);
+
+int POLL_COUNTER = 0;
+int POLL_PERIOD = 120;
+bool CHECK = false;
+
+void IRAM_ATTR timer1_ISR(void) {
+  POLL_COUNTER++;
+  if (POLL_COUNTER == POLL_PERIOD) {
+    CHECK = true;
+    POLL_COUNTER = 0;
   }
 }
 
-void setup()
-{
+void setup() {
   Serial.begin(115200);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  while (WiFi.status() != WL_CONNECTED)
-  {
+  WiFi.begin("VIRGIN559", "412C7934");
+  lcd.begin(16, 2);
+  while (WiFi.status() != WL_CONNECTED) {
     Serial.println("Waiting for connection");
-    delay(500);
+    lcd.setCursor(0, 0);
+    lcd.print("Wait for wifi");
+    delay(1000);
   }
-  Serial.println("Connected.");
-  dht.begin(); // initialize dht
-  display.init();
-  display.flipScreenVertically();
-  display.setFont(ArialMT_Plain_16);
-  display.setTextAlignment(TEXT_ALIGN_LEFT);
-  POST = true;
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Connected");
+  Serial.printf("WiFi connected, IP: %s\n", WiFi.localIP().toString().c_str());
+  dht.begin();
 
+  // Subscribe to a topic pattern and attach a callback
+  mqtt.subscribe("esp/environ", [](const char *topic, const char *payload) {
+    Serial.printf("Received message in topic '%s': %s\n", topic, payload);
+  });
+
+  // Start the broker
+  mqtt.begin();
   // Setup interrupts
   noInterrupts();
   timer1_attachInterrupt(timer1_ISR);
@@ -50,30 +68,32 @@ void setup()
   timer1_enable(TIM_DIV256, TIM_EDGE, TIM_LOOP);
   timer1_write(312500); // 80MHz == 1sec
   interrupts();
+
+  CHECK = true;
 }
 
-void loop()
-{
-  float h = dht.readHumidity();
-  float t = dht.readTemperature();
-  float f = dht.readTemperature(true);
+void loop() {
+  if (WiFi.status() != WL_CONNECTED) {
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("No wifi");
+    Serial.println("Wifi not connected.");
+  } else {
+    mqtt.loop();
 
-  int dhtStatus = displayTempHumid(t, h, f);
+    if (CHECK == true) {
+      CHECK = false;
 
-  if (WiFi.status() == WL_CONNECTED)
-  {
-
-    if (POST && dhtStatus == DHT_UP)
-    {
-      int httpCode = postTemperature(t, h, f);
-      display.drawString(0, 40, "res: " + String(httpCode) + "    wifi: ok");
-      display.display();
+      Serial.println("Reading DHT sensor...");
+      Serial.printf("%f", dht.readTemperature());
+      Serial.printf("\n%f", dht.readTemperature(true));
+      Serial.printf("\n%f\n", dht.readHumidity());
+      lcd.clear();
+      lcd.setCursor(0, 0);
+      lcd.printf("Temp: %dC/%dF", int(dht.readTemperature()),
+                 int(dht.readTemperature(true)));
+      lcd.setCursor(0, 1);
+      lcd.printf("Hum: %d%%", int(dht.readHumidity()));
     }
   }
-  else
-  {
-    display.drawString(0, 40, "wifi: no");
-    display.display();
-  }
-  POST = false;
 }
