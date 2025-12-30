@@ -1,0 +1,25 @@
+---
+Language: Cpp
+BasedOnStyle: LLVM
+
+# Force break after '('
+AlignAfterOpenBracket: AlwaysBreak
+
+# One argument per line
+BinPackArguments: false
+BinPackParameters: false
+
+# Indentation logic
+IndentWidth: 4
+ContinuationIndentWidth: 4
+
+InsertTrailingCommas: Wrapped
+
+BreakBeforeBraces: Linux
+
+# Ensure the closing ) is on its own line
+AllowAllArgumentsOnNextLine: true
+
+# Penalty settings (Ensures the formatter prefers breaking lines)
+PenaltyBreakBeforeFirstCallParameter: 1
+---
