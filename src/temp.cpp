@@ -4,8 +4,8 @@
 
 int displayTempHumid(float temp, float humidity, float temp_f)
 {
-    char t_buf[17];
-    char h_buf[17];
+    char t_buf[10] = "";
+    char h_buf[10] = "";
 
     if (isnan(humidity) || isnan(temp) || isnan(temp_f)) {
         lcd.clear();

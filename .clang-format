@@ -1,9 +1,9 @@
----
 Language: Cpp
+Standard: Cpp11
 BasedOnStyle: LLVM
 
 # Force break after '('
-AlignAfterOpenBracket: AlwaysBreak
+AlignAfterOpenBracket: BlockIndent
 
 # One argument per line
 BinPackArguments: false
@@ -12,6 +12,7 @@ BinPackParameters: false
 # Indentation logic
 IndentWidth: 4
 ContinuationIndentWidth: 4
+ColumnLimit: 80
 
 InsertTrailingCommas: Wrapped
 
@@ -22,4 +23,3 @@ AllowAllArgumentsOnNextLine: true
 
 # Penalty settings (Ensures the formatter prefers breaking lines)
 PenaltyBreakBeforeFirstCallParameter: 1
----

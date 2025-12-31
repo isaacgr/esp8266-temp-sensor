@@ -730,5 +730,11 @@
         "directory": "/var/lib/git/esp8266-temp-sensor",
         "file": "src/main.cpp",
         "output": ".pio/build/huzzah/src/main.cpp.o"
+    },
+    {
+        "command": "/home/isaac/.platformio/packages/toolchain-xtensa/bin/xtensa-lx106-elf-g++ -o .pio/build/huzzah/src/temp.cpp.o -c -fno-rtti -std=gnu++17 -fno-exceptions -Os -mlongcalls -mtext-section-literals -falign-functions=4 -U__STRICT_ANSI__ -ffunction-sections -fdata-sections -Wall -Werror=return-type -free -fipa-pta -DPLATFORMIO=60118 -DESP8266 -DARDUINO_ARCH_ESP8266 -DARDUINO_ESP8266_ADAFRUIT_HUZZAH -DF_CPU=80000000L -D__ets__ -DICACHE_FLASH -D_GNU_SOURCE -DARDUINO=10805 -DARDUINO_BOARD=\\\"PLATFORMIO_HUZZAH\\\" -DARDUINO_BOARD_ID=\\\"huzzah\\\" -DFLASHMODE_QIO -DLWIP_OPEN_SRC -DNONOSDK22x_190703=1 -DTCP_MSS=536 -DLWIP_FEATURES=1 -DLWIP_IPV6=0 -DVTABLES_IN_FLASH -DMMU_IRAM_SIZE=0x8000 -DMMU_ICACHE_SIZE=0x8000 -Iinclude -Isrc -I.pio/libdeps/huzzah/PicoMQTT/src -I/home/isaac/.platformio/packages/framework-arduinoespressif8266/libraries/ESP8266WiFi/src \"-I.pio/libdeps/huzzah/Adafruit LiquidCrystal\" \"-I.pio/libdeps/huzzah/Adafruit MCP23017 Arduino Library/src\" \"-I.pio/libdeps/huzzah/Adafruit BusIO\" -I/home/isaac/.platformio/packages/framework-arduinoespressif8266/libraries/SPI -I/home/isaac/.platformio/packages/framework-arduinoespressif8266/libraries/Wire \"-I.pio/libdeps/huzzah/DHT sensor library\" \"-I.pio/libdeps/huzzah/Adafruit Unified Sensor\" -I/home/isaac/.platformio/packages/framework-arduinoespressif8266/tools/sdk/include -I/home/isaac/.platformio/packages/framework-arduinoespressif8266/cores/esp8266 -I/home/isaac/.platformio/packages/toolchain-xtensa/include -I/home/isaac/.platformio/packages/framework-arduinoespressif8266/tools/sdk/lwip2/include -I/home/isaac/.platformio/packages/framework-arduinoespressif8266/variants/adafruit src/temp.cpp",
+        "directory": "/var/lib/git/esp8266-temp-sensor",
+        "file": "src/temp.cpp",
+        "output": ".pio/build/huzzah/src/temp.cpp.o"
     }
 ]
